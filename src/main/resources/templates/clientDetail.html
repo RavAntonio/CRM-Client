@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Détails du Client</title>
+</head>
+<body>
+    <h1>Détails du Client</h1>
+    <p>ID: <span th:text="${client.id}"></span></p>
+    <p>Nom: <span th:text="${client.name}"></span></p>
+    <p>Email: <span th:text="${client.email}"></span></p>
+    <p>Téléphone: <span th:text="${client.phone}"></span></p>
+    <p>Créé le: <span th:text="${client.createdAt}"></span></p>
+</body>
+</html>

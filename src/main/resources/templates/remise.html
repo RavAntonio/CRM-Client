@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier la Remise</title>
+</head>
+<body>
+    <h1>Modifier la Remise</h1>
+    
+    <form id="remiseForm">
+        <div>
+            <label for="pourcentage">Pourcentage :</label>
+            <input type="number" id="pourcentage" name="pourcentage" value="10" required />
+        </div>
+
+        <button type="submit">Mettre à jour</button>
+        <a href="#" class="back-button">Retour</a>
+    </form>
+
+    <p id="message"></p> <!-- Zone pour afficher les messages -->
+
+    <script>
+        document.getElementById("remiseForm").addEventListener("submit", function(event) {
+            event.preventDefault(); // Empêche l'envoi classique du formulaire
+
+            let pourcentage = document.getElementById("pourcentage").value;
+            let data = { "pourcentage": parseInt(pourcentage) };
+
+            fetch("/updateRemise", {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.text()) // Récupère la réponse texte
+            .then(message => {
+                document.getElementById("message").innerText = message; // Affiche le message
+            })
+            .catch(error => {
+                document.getElementById("message").innerText = "Erreur : " + error;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+package com.eval.NewApp.controller;
+
+import com.eval.NewApp.service.ClientService;
+import com.eval.NewApp.model.Client;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+import java.util.List;
+
+@Controller
+public class ClientController {
+
+    @Autowired
+    private ClientService clientService;
+
+    @GetMapping("/clients")
+    public String getClients(Model model) {
+        List<Client> clients = clientService.getClientData();  // Appeler ton service pour récupérer les clients
+        model.addAttribute("clients", clients);  // Ajouter la liste des clients au modèle
+        return "listClients";  // Nom du fichier HTML Thymeleaf
+    }
+
+    @GetMapping("clientById/{id}")
+    public String getClientById(@PathVariable int id, Model model) {
+        Client client = clientService.getClientById(id);
+        model.addAttribute("client", client);
+        return "clientDetail";
+    }
+
+}
+
+
+package com.eval.NewApp.service;
+
+import com.eval.NewApp.model.Client;
+import com.eval.NewApp.model.ClientResponse; // Importer la classe ClientResponse
+
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.Collections;
+import java.util.List;
+
+@Service
+public class ClientService {
+
+    private final RestTemplate restTemplate;
+
+    public ClientService(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
+
+    public List<Client> getClientData() {
+        try {
+            ClientResponse response = restTemplate.getForObject("http://localhost:8000/api/allClients", ClientResponse.class);
+            if (response == null || response.getClients() == null) {
+                System.out.println("No clients found or null response");
+                return Collections.emptyList();  // Fallback to empty list
+            }
+            return response.getClients();
+        } catch (Exception e) {
+            System.out.println("Error occurred: " + e.getMessage());  // Log any error
+            return Collections.emptyList();  // Return empty list if there's an error
+        }
+    }
+    public Client getClientById(int id) {
+        try {
+            String url = "http://localhost:8000/api/getClientById/{id}";
+            return restTemplate.getForObject(url, Client.class, id);
+        } catch (Exception e) {
+            System.err.println("Error occurred: " + e.getMessage());
+            return null; // Retourne null en cas d'erreur
+        }
+    }
+    
+
+}
